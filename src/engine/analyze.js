@@ -13,9 +13,10 @@ const logSumExp = (xs) => {
 };
 
 /** Whisper writes "15" as often as "fifteen": count both spellings for the same sound. */
-function spellings(tokens, index, word) {
-  const forms = [render(tokens, { [index]: word })];
-  if (DIGITS[word.toLowerCase()] !== undefined) forms.push(render(tokens, { [index]: String(DIGITS[word.toLowerCase()]) }));
+function spellings(tokens, indices, word) {
+  const swap = (w) => render(tokens, Object.fromEntries(indices.map((i) => [i, w])));
+  const forms = [swap(word)];
+  if (DIGITS[word.toLowerCase()] !== undefined) forms.push(swap(String(DIGITS[word.toLowerCase()])));
   return forms;
 }
 
@@ -46,7 +47,7 @@ export async function analyze(message, deps, opts = {}) {
   const variants = targets.map((t) => [t.word, ...t.rivals]);
   const flat = [];
   const slots = variants.map((forms, k) => forms.map((w) => {
-    const strings = spellings(tokens, targets[k].index, isLetter(targets[k].word) ? w.toUpperCase() : w);
+    const strings = spellings(tokens, targets[k].indices ?? [targets[k].index], isLetter(targets[k].word) ? w.toUpperCase() : w);
     return strings.map((s) => flat.push(s) - 1);
   }));
 

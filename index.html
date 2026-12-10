@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earproof: proofread your message for ears</title>
+  <meta name="description" content="Hear your announcement the way a noisy room will. An AI listener shows which words get misheard and tests safer wording. Runs in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315386b'/><path d='M8 13v6M13 8v16M19 11v10M24 14v4' stroke='%23ffb000' stroke-width='3' stroke-linecap='round'/></svg>">
+</head>
+<body>
+  <a class="skip" href="#compose">Skip to your message</a>
+  <header class="top">
+    <a class="brand" href="./">Earproof</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#evidence">Test results</a>
+      <a href="https://github.com/jinnat55/earproof" rel="noopener">Code</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="h1">
+      <h1 id="h1">Spellcheck reads your message.<br>Nobody checks how it will be heard.</h1>
+      <p class="lede">An AI voice says your words, we drown them in a station hall or a bad phone line, and an AI listener reports what came through. Then it tests safer wording.</p>
+
+      <div class="rig">
+        <div class="board" role="group" aria-labelledby="board-title">
+          <div class="board-head">
+            <h2 id="board-title">Airport gate</h2>
+            <div class="switch" role="radiogroup" aria-label="What the board shows">
+              <button type="button" role="radio" aria-checked="false" data-view="written">What you wrote</button>
+              <button type="button" role="radio" aria-checked="true" data-view="heard">What got through</button>
+            </div>
+          </div>
+          <div class="flaps" id="flaps" aria-live="polite"></div>
+          <div class="board-foot">
+            <button type="button" class="play" data-play="noisy">Play it in the noise</button>
+            <button type="button" class="play ghost" data-play="clean">Play it clean</button>
+            <span class="source" id="source">Recorded result from the real models</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" id="examples" role="group" aria-label="Recorded examples"></div>
+    </section>
+
+    <section class="compose" id="compose" aria-labelledby="compose-title">
+      <h2 id="compose-title">Test your own message</h2>
+      <form id="form">
+        <label for="message">The words people have to catch by ear (up to 30)</label>
+        <textarea id="message" rows="3" maxlength="240" spellcheck="true">Bus 16 won't stop at the main gate today.</textarea>
+        <fieldset>
+          <legend>Where will it be heard?</legend>
+          <div class="scenes" id="scenes"></div>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" class="primary" id="run">Test this message</button>
+          <button type="button" class="secondary" id="record">Use my own voice</button>
+        </div>
+        <p class="note">The first test downloads the two AI models once (about 160 MB). Your text and voice stay on this device. English only.</p>
+      </form>
+      <div class="status" id="status" hidden>
+        <p id="status-text" role="status"></p>
+        <div class="meter" aria-hidden="true"><span id="status-bar"></span></div>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+    </section>
+
+    <section class="report" id="report" aria-labelledby="report-title">
+      <h2 id="report-title">Word by word</h2>
+      <p class="verdict" id="verdict"></p>
+      <ul class="words" id="words"></ul>
+    </section>
+
+    <section class="blind" aria-labelledby="blind-title">
+      <h2 id="blind-title">Try your own ears first</h2>
+      <p>Play the noisy clip without looking at the board, type what you caught, then compare.</p>
+      <div class="blind-row">
+        <button type="button" class="secondary" id="blind-play">Play a hidden message</button>
+        <label class="sr" for="blind-input">What did you hear?</label>
+        <input id="blind-input" type="text" placeholder="What did you hear?" autocomplete="off">
+        <button type="button" class="secondary" id="blind-check">Reveal</button>
+      </div>
+      <p id="blind-out" aria-live="polite"></p>
+    </section>
+
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li><h3>Speak</h3><p>Kokoro, an open text-to-speech model, reads your message in two different voices.</p></li>
+        <li><h3>Disturb</h3><p>Signal processing adds crowd murmur and echo, a narrow phone band, or street noise at a set loudness, with several different noise takes.</p></li>
+        <li><h3>Listen</h3><p>Whisper does not get to guess freely. For each fragile word it is asked how likely your sentence is against the same sentence with one rival word, such as fifteen against fifty.</p></li>
+        <li><h3>Repair</h3><p>Rewordings are played back to the listener and judged on noise it has not heard. Common advice sometimes makes things worse, and the page says so.</p></li>
+      </ol>
+      <h3>What it cannot tell you</h3>
+      <p>An AI ear is not a human ear. It uses context differently and was trained on other data, so read the numbers as a warning about which words are fragile, never as the share of people who will mishear. It tests English, synthetic voices unless you record yourself, and only words that have a known rival.</p>
+    </section>
+
+    <section class="evidence" id="evidence" aria-labelledby="ev-title">
+      <h2 id="ev-title">Test results</h2>
+      <p>We wrote down what we expected before running the tests. These tables are generated from the result files in the repository.</p>
+      <div id="ev-tables"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built for AI OpenBuild. Models: Kokoro-82M and Whisper tiny.en, run locally with Transformers.js. MIT licence.</p>
+  </footer>
+  <script type="module" src="/src/ui/main.js"></script>
+</body>
+</html>

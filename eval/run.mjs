@@ -5,8 +5,7 @@ import { nodeDeps } from '../scripts/node-deps.mjs';
 import { analyze, VOICES } from '../src/engine/analyze.js';
 import { SCENES, SR, resample, transmit, rng } from '../src/engine/channel.js';
 import { toSpoken, render } from '../src/engine/text.js';
-import { rivalsFor } from '../src/engine/fragile.js';
-import { suggestFix, fixTarget } from '../src/engine/fix.js';
+import { repair } from '../src/engine/fix.js';
 
 const part = process.argv[2] ?? 'h12';
 const deps = await nodeDeps();
@@ -62,7 +61,7 @@ async function h34() {
   const other = await pipeline('automatic-speech-recognition', 'onnx-community/moonshine-tiny-ONNX', { dtype: { encoder_model: 'fp32', decoder_model_merged: 'q8' } });
   const norm = (s) => ` ${s.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ')} `;
   const DIGITS = { five: '5', nine: '9', fifteen: '15', fifty: '50', fourteen: '14', forty: '40', thirteen: '13', thirty: '30', sixteen: '16', eighteen: '18', seven: '7', three: '3' };
-  const NEW_SEEDS = [101, 202, 303];
+  const NEW_SEEDS = [401, 502, 603];
   const fixes = [];
   const cross = [];
   for (const message of messages) {
@@ -82,14 +81,10 @@ async function h34() {
       const missed = mean(heard.map((h) => (forms.some((f) => h.includes(` ${f} `) || (f.length === 1 && h.includes(f))) ? 0 : 1)));
       cross.push({ message, word: w.word, level: w.level, otherEarMiss: missed });
     }
-    // H3: re-test each fix and the original on the same new noise
+    // H3: choose a rewording on the diagnosis noise, judge it on noise it has never met
     for (const w of base.words.filter((x) => x.level === 'high' || x.level === 'some')) {
-      const fix = suggestFix(base.tokens, w);
-      const target = fix && fixTarget(fix, deps.lexicon);
-      if (!target) { fixes.push({ message, word: w.word, fix: fix?.phrase ?? null, tested: false }); continue; }
-      const before = await analyze(message, deps, { scene: 'station', seeds: NEW_SEEDS, targets: [{ index: w.index, word: w.word, rivals: rivalsFor(w.word, deps.lexicon) }] });
-      const after = await analyze(fix.message, deps, { scene: 'station', seeds: NEW_SEEDS, tokens: fix.tokens, targets: [target] });
-      fixes.push({ message, word: w.word, fix: fix.phrase, tested: true, before: before.words[0].risk, after: after.words[0].risk });
+      const fix = await repair(message, base, w, deps);
+      fixes.push(fix ? { message, word: w.word, fix: fix.phrase, tested: true, before: fix.before.risk, after: fix.after.risk, verdict: fix.verdict } : { message, word: w.word, tested: false });
     }
     console.log('done', message);
     writeFileSync('eval/h34-rows.json', JSON.stringify({ fixes, cross }));
@@ -101,8 +96,8 @@ async function h34() {
   const summary = {
     h3: {
       flaggedWords: fixes.length, retested: tested.length, noFixOrUntestable: fixes.length - tested.length,
-      better: diffs.filter((d) => d > 0.05).length, worse: diffs.filter((d) => d < -0.05).length,
-      same: diffs.filter((d) => Math.abs(d) <= 0.05).length,
+      better: diffs.filter((d) => d > 0.1).length, worse: diffs.filter((d) => d < -0.1).length,
+      same: diffs.filter((d) => Math.abs(d) <= 0.1).length,
       meanBefore: mean(tested.map((f) => f.before)), meanAfter: mean(tested.map((f) => f.after)), meanDropCI: ci(diffs),
     },
     h4: { flagged: { n: flagged.length, missRate: mean(flagged), ci: ci(flagged) }, clear: { n: clear.length, missRate: mean(clear), ci: ci(clear) } },

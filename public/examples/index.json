@@ -1,0 +1,1 @@
+[{"id":"gate","title":"Airport gate","scene":"station","message":"Gate B9 closes at 15 past. You can't park here."},{"id":"pool","title":"Pool notice","scene":"street","message":"The pool will close at 7:30 tonight."},{"id":"room","title":"Phone message","scene":"phone","message":"Collect your badge from room 14, not room 40."}]

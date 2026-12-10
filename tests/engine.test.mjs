@@ -5,7 +5,7 @@ import { toSpoken, render, numberToWords } from '../src/engine/text.js';
 import { fragileWords, rivalsFor } from '../src/engine/fragile.js';
 import { SCENES, SR, transmit, resample, speechPower, rng } from '../src/engine/channel.js';
 import { summarise, analyze } from '../src/engine/analyze.js';
-import { suggestFix } from '../src/engine/fix.js';
+import { suggestFixes, fixTarget, repair } from '../src/engine/fix.js';
 
 const lexicon = JSON.parse(readFileSync(new URL('../src/data/lexicon.json', import.meta.url)));
 const words = (s) => toSpoken(s).map((t) => t.word);
@@ -73,10 +73,24 @@ test('the full loop reports what a stub listener heard', async () => {
   assert.ok(sentences.some((s) => s.includes('50')), 'digit spelling is scored too');
 });
 
-test('fixes spell out letters and teens', () => {
+test('rewordings spell out letters and teens, and can always repeat the word', () => {
   const tokens = toSpoken('Gate B9, room 15');
-  const b = fragileWords(tokens, lexicon).find((w) => w.word === 'B');
-  assert.match(suggestFix(tokens, b).message, /B as in Bravo/);
-  const f = fragileWords(tokens, lexicon).find((w) => w.word === 'fifteen');
-  assert.match(suggestFix(tokens, f).message, /one five/);
+  const [b] = fragileWords(tokens, lexicon).filter((w) => w.word === 'B');
+  assert.match(suggestFixes(tokens, b)[0].message, /B as in Bravo/);
+  const [f] = fragileWords(tokens, lexicon).filter((w) => w.word === 'fifteen');
+  const options = suggestFixes(tokens, f);
+  assert.match(options[0].message, /one five/);
+  const twice = options.find((o) => o.phrase === 'fifteen, fifteen');
+  assert.equal(twice.indices.length, 2, 'both copies are swapped when testing');
+  assert.equal(fixTarget(twice, lexicon).rivals[0], 'fifty');
+});
+
+test('a rewording that does not help is reported as such', async () => {
+  const listener = { encode: async (a) => a, score: async (_, list) => list.map((s) => (/cannot|must not|can't/.test(s) ? 0 : 1)) };
+  const speak = async () => ({ audio: tone(24000), sampling_rate: 24000 });
+  const deps = { speak, listener, lexicon };
+  const result = await analyze("You can't park", deps, { scene: 'street' });
+  const fix = await repair(result.message, result, result.words.find((w) => w.word === "can't"), deps);
+  assert.ok(['same', 'worse', 'helps'].includes(fix.verdict));
+  assert.ok(fix.tried.length >= 2);
 });

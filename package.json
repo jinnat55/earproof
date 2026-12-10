@@ -17,7 +17,6 @@
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/barlow-semi-condensed": "^5.3.1",
     "@huggingface/transformers": "^3.8.1",
-    "coi-serviceworker": "^0.1.7",
     "kokoro-js": "^1.2.1"
   },
   "devDependencies": {
