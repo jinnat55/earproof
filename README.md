@@ -2,6 +2,8 @@
 
 **Spellcheck reads your message. Nobody checks how it will be heard.**
 
+**Live app: https://jinnat55.github.io/earproof/**
+
 Earproof is "proofreading for ears". Type a short announcement or voice instruction. An AI voice says it, signal processing buries it in a station hall, a phone line or a busy street, and an AI listener reports **which word turns into which other word**. Then it tries rewordings and recommends one only if it passes a check on fresh noise.
 
 Everything runs in your browser. No account, no API key, and your text and voice never leave your device.
@@ -109,7 +111,7 @@ npm run eval      # re-run the evaluation (about 45 minutes on 2 CPU cores)
 npm run examples  # re-record the built-in examples
 ```
 
-Pushing to `main` deploys to GitHub Pages (Settings, Pages, source: GitHub Actions).
+The live site at https://jinnat55.github.io/earproof/ is the built `dist/` folder published on the `gh-pages` branch. GitHub Actions runs the tests and a build on every push to `main`.
 
 ## Built with
 
