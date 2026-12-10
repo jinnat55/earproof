@@ -1,0 +1,6 @@
+{
+  "place": [["pin","tin"],["pea","key"],["bay","day"],["map","mat"],["tap","tack"],["bug","dug"],["fin","thin"],["pie","tie"],["cap","cat"],["bow","go"],["peak","teak"],["wade","wage"]],
+  "voicing": [["pin","bin"],["tie","die"],["coat","goat"],["pat","bat"],["curl","girl"],["fan","van"],["sue","zoo"],["cap","cab"],["back","bag"],["seat","seed"],["rope","robe"],["leaf","leave"]],
+  "nasality": [["bat","mat"],["dough","no"],["bee","me"],["buy","my"],["die","nigh"],["bead","mead"],["pad","pan"],["rib","rim"],["bud","bun"],["seed","seen"],["lab","lamb"],["bake","make"]],
+  "teenty": [["thirteen","thirty"],["fourteen","forty"],["fifteen","fifty"],["sixteen","sixty"],["seventeen","seventy"],["eighteen","eighty"],["nineteen","ninety"]]
+}

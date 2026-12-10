@@ -1,0 +1,26 @@
+// Safer ways to say a fragile word. Every suggestion is re-tested by the AI listener;
+// nothing is shown as an improvement unless the re-test says so.
+import { render, toSpoken } from './text.js';
+import { isLetter } from './fragile.js';
+
+const NATO = { A: 'Alpha', B: 'Bravo', C: 'Charlie', D: 'Delta', E: 'Echo', F: 'Foxtrot', G: 'Golf', J: 'Juliett', K: 'Kilo', M: 'Mike', N: 'November', P: 'Papa', S: 'Sierra', T: 'Tango', V: 'Victor', Z: 'Zulu' };
+const TEENS = { thirteen: 'one three', fourteen: 'one four', fifteen: 'one five', sixteen: 'one six', seventeen: 'one seven', eighteen: 'one eight', nineteen: 'one nine', thirty: 'three zero', forty: 'four zero', fifty: 'five zero', sixty: 'six zero', seventy: 'seven zero', eighty: 'eight zero', ninety: 'nine zero' };
+const SWAPS = {
+  "can't": 'cannot', "don't": 'do not', "won't": 'will not', "isn't": 'is not', can: 'may', no: 'no, zero', gate: 'boarding gate', park: 'leave your car', leave: 'depart', late: 'delayed', bus: 'bus service', cab: 'taxi', cheap: 'low cost', fill: 'complete', call: 'phone', ward: 'hospital ward', sign: 'write your name', collect: 'pick up',
+};
+
+export function suggestFix(tokens, word) {
+  const w = word.word.toLowerCase();
+  const original = tokens[word.index].word;
+  let phrase = null;
+  if (isLetter(original) && NATO[original]) phrase = `${original} as in ${NATO[original]}`;
+  else if (TEENS[w]) phrase = `${original}, that is ${TEENS[w]},`;
+  else if (w === 'five') phrase = 'five, the number after four,';
+  else if (w === 'nine') phrase = 'nine, the number after eight,';
+  else if (SWAPS[w]) phrase = SWAPS[w];
+  else return null;
+  const next = toSpoken(render(tokens, { [word.index]: phrase }));
+  // where the original word (or its replacement) now sits
+  const target = SWAPS[w] && !TEENS[w] ? null : word.index;
+  return { phrase, message: render(next), tokens: next, target };
+}

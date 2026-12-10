@@ -1,0 +1,28 @@
+{
+  "name": "earproof",
+  "version": "1.0.0",
+  "description": "Proofread a spoken message for ears: an AI voice, a noisy channel and an AI listener show which words get misheard.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "lexicon": "node scripts/build-lexicon.mjs",
+    "examples": "node scripts/build-examples.mjs",
+    "eval": "node eval/run.mjs"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
+    "@huggingface/transformers": "^3.8.1",
+    "coi-serviceworker": "^0.1.7",
+    "kokoro-js": "^1.2.1"
+  },
+  "devDependencies": {
+    "cmu-pronouncing-dictionary": "^3.0.0",
+    "subtlex-word-frequencies": "^2.0.0",
+    "vite": "^8.4.2"
+  }
+}
