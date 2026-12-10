@@ -80,3 +80,18 @@ VIDEO_LINK
 4. rewording.png: A rewording is recommended only after it passes on fresh noise
 5. how-it-works.png: Speak, disturb, listen, repair
 6. results.png: Test results, including what did not work
+
+## YouTube upload
+
+Title:
+
+    Earproof: proofreading for ears (AI OpenBuild demo)
+
+Description:
+
+    Earproof says your announcement with an AI voice, adds station, phone or street noise,
+    and shows which words an AI listener hears as other words. It runs in the browser.
+    Code: https://github.com/jinnat55/earproof
+    Built for AI OpenBuild. Narration is a synthetic voice (Kokoro-82M).
+
+Audience: not made for kids. Visibility: Public.
