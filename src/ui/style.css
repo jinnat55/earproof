@@ -134,3 +134,9 @@ footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--s
   nav { gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+@media (max-width: 600px) {
+  .evidence table { font-size: 0.74rem; width: 100%; }
+  .evidence th, .evidence td { padding: 0.4rem 0.25rem; }
+  .evidence caption { font-size: 0.9rem; }
+}

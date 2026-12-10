@@ -11,7 +11,7 @@
     "test": "node --test tests/*.test.mjs",
     "lexicon": "node scripts/build-lexicon.mjs",
     "examples": "node scripts/build-examples.mjs",
-    "eval": "node eval/run.mjs"
+    "eval": "node eval/run.mjs h12 && node eval/run.mjs h34"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",

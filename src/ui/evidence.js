@@ -20,12 +20,15 @@ export function renderEvidence(root) {
       Object.entries(names).filter(([k]) => a[k]).map(([k, label]) => [label, ...['quiet', '6', '0', '-6'].map((s) => pct(a[k][s].error))])));
   }
   if (b) {
-    parts.push(table('Rewordings, judged on noise that played no part in choosing them',
-      ['Fragile words', 'Re-tested', 'Better', 'No real change', 'Worse', 'Mean doubt before', 'After'],
-      [[b.h3.flaggedWords, b.h3.retested, b.h3.better, b.h3.same, b.h3.worse, pct(b.h3.meanBefore), pct(b.h3.meanAfter)]].map((r) => r.map(String))));
-    parts.push(table('A second, unrelated recogniser (Moonshine tiny) on the same messages',
-      ['Earproof said', 'Words', 'Missed by the second recogniser', '95% range'],
-      [['Fragile', b.h4.flagged], ['Got through', b.h4.clear]].map(([l, x]) => [l, String(x.n), pct(x.missRate), range(x.ci)])));
+    parts.push(table('Rewordings, judged on noise that played no part in choosing them (first version, which also tried “say it twice”)',
+      ['Fragile words', 'Better', 'No real change', 'Worse', 'Mean doubt before', 'After'],
+      [[b.h3.flaggedWords, b.h3.better, b.h3.same, b.h3.worse, pct(b.h3.meanBefore), pct(b.h3.meanAfter)].map(String)]));
+    parts.push('<p>This did not work as we hoped: on average the rewordings did not help. Saying a word twice did worst, so we removed it. That choice came after seeing the results and has not been tested again. It is why the page only recommends a rewording that passes a check on fresh noise.</p>');
+    const other = [['Moonshine tiny, station noise (planned)', b.h4], ['Moonshine base, station noise (added later)', get('h4-followup-snr3')], ['Moonshine base, quieter station, 12 dB (added later)', get('h4-followup-snr12')]].filter(([, x]) => x);
+    parts.push(table('Does an unrelated recogniser agree? Share of plays where it missed the word, with 95% range',
+      ['Second recogniser', 'Words we called fragile', 'Words we called clear'],
+      other.map(([l, x]) => [l, `${pct(x.flagged.missRate)} (${range(x.flagged.ci)})`, `${pct(x.clear.missRate)} (${range(x.clear.ci)})`])));
+    parts.push('<p>We could not confirm this. In the planned test the second recogniser heard almost nothing, so it could not tell the groups apart. In quieter noise it missed fragile words somewhat more often, but the ranges overlap.</p>');
   }
   root.innerHTML = parts.join('') || '<p>Run npm run eval to generate the results.</p>';
 }

@@ -8,6 +8,7 @@ import { showBoard } from './board.js';
 import { renderEvidence } from './evidence.js';
 import { SCENES, SR, resample, transmit } from '../engine/channel.js';
 import { toSpoken } from '../engine/text.js';
+import { suggestFixes } from '../engine/fix.js';
 
 const $ = (s) => document.querySelector(s);
 const h = (tag, attrs = {}, ...kids) => {
@@ -27,7 +28,7 @@ function call(payload, onProgress) {
   if (!worker) {
     worker = new Worker(new URL('../engine/worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }) => {
-      if (data.type === 'download') { status(`Downloading the AI models once: ${(data.loaded / 1e6).toFixed(0)} of ${(data.total / 1e6).toFixed(0)} MB`, data.loaded / data.total); return; }
+      if (data.type === 'download') { status(data.total < 5e6 ? 'Downloading the AI models once (about 160 MB)' : `Downloading the AI models once: ${(data.loaded / 1e6).toFixed(0)} of ${(data.total / 1e6).toFixed(0)} MB`, data.total < 5e6 ? undefined : data.loaded / data.total); return; }
       const job = pending.get(data.id);
       if (!job) return;
       if (data.type === 'progress') job.onProgress(data);
@@ -108,13 +109,16 @@ function fixView(w) {
   const fix = state.fixes[w.index];
   if (!fix) {
     if (w.level !== 'high' && w.level !== 'some') return null;
+    if (!suggestFixes(state.result.tokens, w).length) {
+      return h('p', { className: 'fix', textContent: 'No ready rewording for this word. Change the sentence in the box and test it again.' });
+    }
     const b = h('button', { type: 'button', className: 'secondary small', textContent: 'Test safer wording' });
     b.addEventListener('click', () => repairWord(w, b));
     return b;
   }
-  if (fix === 'none') return h('p', { className: 'fix', textContent: 'No rewording to test for this word. Show it in writing as well.' });
+  if (fix === 'none') return h('p', { className: 'fix', textContent: 'No ready rewording for this word. Change the sentence in the box and test it again, and show the word in writing if you can.' });
   const pct = (x) => `${Math.round(x * 100)}%`;
-  const head = { helps: 'This helps', worse: 'Do not use this: it is worse', same: 'No real difference' }[fix.verdict];
+  const head = { helps: 'This helps', worse: 'Do not use this, it did worse', same: 'No rewording passed. The closest made no real difference' }[fix.verdict];
   const box = h('div', { className: `fix ${fix.verdict}` },
     h('p', {}, h('strong', { textContent: head }), `: “${fix.phrase}”`),
     h('p', { textContent: `Listener's doubt on fresh noise: ${pct(fix.before.risk)} before, ${pct(fix.after.risk)} after.` }),
@@ -190,7 +194,10 @@ async function run(message, recording) {
     show(result, 'Your message', recording ? 'Your voice, tested just now on this device' : 'Tested just now on this device');
     document.querySelector('.hero .rig').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (e) {
-    fail(`The test could not finish: ${e.message}. Check your connection and try again, or open the recorded examples above.`);
+    if (e.message.startsWith('RECORDING_MISMATCH')) {
+      const got = e.message.slice('RECORDING_MISMATCH '.length).trim();
+      fail(`That recording does not sound like the message${got ? ` (the listener wrote “${got}”)` : ''}. Read it exactly as written, close to the microphone, and try again.`);
+    } else fail(`The test could not finish: ${e.message}. Check your connection and try again, or open the recorded examples above.`);
   } finally {
     status();
     setBusy(false);

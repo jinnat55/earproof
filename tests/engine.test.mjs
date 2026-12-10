@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { toSpoken, render, numberToWords } from '../src/engine/text.js';
+import { toSpoken, render, numberToWords, matchShare } from '../src/engine/text.js';
 import { fragileWords, rivalsFor } from '../src/engine/fragile.js';
 import { SCENES, SR, transmit, resample, speechPower, rng } from '../src/engine/channel.js';
 import { summarise, analyze } from '../src/engine/analyze.js';
@@ -73,16 +73,15 @@ test('the full loop reports what a stub listener heard', async () => {
   assert.ok(sentences.some((s) => s.includes('50')), 'digit spelling is scored too');
 });
 
-test('rewordings spell out letters and teens, and can always repeat the word', () => {
+test('rewordings spell out letters and teens, and never just repeat the word', () => {
   const tokens = toSpoken('Gate B9, room 15');
   const [b] = fragileWords(tokens, lexicon).filter((w) => w.word === 'B');
   assert.match(suggestFixes(tokens, b)[0].message, /B as in Bravo/);
   const [f] = fragileWords(tokens, lexicon).filter((w) => w.word === 'fifteen');
   const options = suggestFixes(tokens, f);
   assert.match(options[0].message, /one five/);
-  const twice = options.find((o) => o.phrase === 'fifteen, fifteen');
-  assert.equal(twice.indices.length, 2, 'both copies are swapped when testing');
-  assert.equal(fixTarget(twice, lexicon).rivals[0], 'fifty');
+  assert.equal(fixTarget(options[0], lexicon).rivals[0], 'fifty');
+  assert.ok(!options.some((o) => o.phrase === 'fifteen, fifteen'));
 });
 
 test('a rewording that does not help is reported as such', async () => {
@@ -93,4 +92,11 @@ test('a rewording that does not help is reported as such', async () => {
   const fix = await repair(result.message, result, result.words.find((w) => w.word === "can't"), deps);
   assert.ok(['same', 'worse', 'helps'].includes(fix.verdict));
   assert.ok(fix.tried.length >= 2);
+});
+
+test('a recording of something else is told apart from the message', () => {
+  const msg = toSpoken('Collect your badge from room 14, not room 40.');
+  assert.ok(matchShare(msg, toSpoken('Collect your badge from room 40 not room 14')) > 0.9);
+  assert.ok(matchShare(msg, toSpoken('The pool is open until nine.')) < 0.5);
+  assert.equal(matchShare(msg, toSpoken('')), 0);
 });

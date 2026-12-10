@@ -1,5 +1,5 @@
 // One full test: speak -> send through the scene -> listen -> count.
-import { toSpoken, render } from './text.js';
+import { toSpoken, render, matchShare } from './text.js';
 import { fragileWords, isLetter } from './fragile.js';
 import { SCENES, SR, resample, transmit } from './channel.js';
 
@@ -34,6 +34,14 @@ export async function analyze(message, deps, opts = {}) {
   const targets = opts.targets ?? fragileWords(tokens, lexicon, limit);
   const result = { message, spoken: text, scene, tokens, words: targets.map((t) => ({ index: t.index, word: t.word, trials: [] })), clips: [] };
   if (!targets.length) return result;
+
+  // A silent or different recording would make every score meaningless, so stop early.
+  if (recording) {
+    result.transcript = await listener.transcribe(recording);
+    if (matchShare(tokens, toSpoken(result.transcript)) < 0.5) {
+      throw new Error(`RECORDING_MISMATCH ${result.transcript}`);
+    }
+  }
 
   const sources = recording ? [{ voice: 'your voice', speech: recording }] : [];
   if (!recording) {

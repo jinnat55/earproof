@@ -29,6 +29,17 @@ function expandToken(tok) {
 }
 
 /** @returns {{word:string, before:string, after:string}[]} spoken words with their punctuation */
+/** Share of the message words that also appear in what was transcribed (0 to 1). */
+export function matchShare(tokens, heard) {
+  const left = heard.map((t) => t.word.toLowerCase());
+  const found = tokens.filter((t) => {
+    const i = left.indexOf(t.word.toLowerCase());
+    if (i >= 0) left.splice(i, 1);
+    return i >= 0;
+  });
+  return tokens.length ? found.length / tokens.length : 0;
+}
+
 export function toSpoken(message) {
   const out = [];
   const clean = message.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/(\d),(\d{3})/g, '$1$2').replace(/[-–—/]/g, ' ');

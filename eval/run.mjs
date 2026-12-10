@@ -1,5 +1,5 @@
 // Reproduces every number in the README. `node eval/run.mjs h12` or `h34`.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pipeline } from '@huggingface/transformers';
 import { nodeDeps } from '../scripts/node-deps.mjs';
 import { analyze, VOICES } from '../src/engine/analyze.js';
@@ -20,9 +20,12 @@ async function h12() {
   const items = JSON.parse(readFileSync('eval/items.json', 'utf8'));
   const SNRS = [6, 0, -6];
   const SEEDS = [11, 23];
-  const rows = [];
+  // resumable: finished pairs are kept if the run is interrupted
+  const rows = existsSync('eval/h12-rows.json') ? JSON.parse(readFileSync('eval/h12-rows.json', 'utf8')) : [];
+  const finished = new Set(rows.map((x) => `${x.category}:${x.pair}`));
   for (const [category, pairs] of Object.entries(items)) {
     for (const [i, pair] of pairs.entries()) {
+      if (finished.has(`${category}:${i}`)) continue;
       for (const [word, rival] of [pair, [pair[1], pair[0]]]) {
         const tokens = toSpoken(`Please write the word ${word} now.`);
         const text = render(tokens);
