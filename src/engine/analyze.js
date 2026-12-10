@@ -84,6 +84,7 @@ export function summarise(w) {
   for (const t of w.trials) if (t.heard !== w.word) counts[t.heard] = (counts[t.heard] ?? 0) + 1;
   w.heardAs = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   // Wrong even in silence means our voice or ear is at fault, so we do not blame the message.
-  w.level = w.quietRisk > 0.5 ? 'unsure' : w.risk >= 0.5 ? 'high' : w.risk >= 0.2 ? 'some' : 'clear';
+  const half = w.trials.length && w.missed * 2 >= w.trials.length;
+  w.level = w.quietRisk > 0.5 ? 'unsure' : half ? 'high' : w.missed > 0 || w.risk >= 0.25 ? 'some' : 'clear';
   return w;
 }

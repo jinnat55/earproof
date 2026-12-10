@@ -1,7 +1,7 @@
 // Safer ways to say a fragile word. Every suggestion is re-tested by the AI listener;
 // nothing is shown as an improvement unless the re-test says so.
 import { render, toSpoken } from './text.js';
-import { isLetter } from './fragile.js';
+import { isLetter, rivalsFor } from './fragile.js';
 
 const NATO = { A: 'Alpha', B: 'Bravo', C: 'Charlie', D: 'Delta', E: 'Echo', F: 'Foxtrot', G: 'Golf', J: 'Juliett', K: 'Kilo', M: 'Mike', N: 'November', P: 'Papa', S: 'Sierra', T: 'Tango', V: 'Victor', Z: 'Zulu' };
 const TEENS = { thirteen: 'one three', fourteen: 'one four', fifteen: 'one five', sixteen: 'one six', seventeen: 'one seven', eighteen: 'one eight', nineteen: 'one nine', thirty: 'three zero', forty: 'four zero', fifty: 'five zero', sixty: 'six zero', seventy: 'seven zero', eighty: 'eight zero', ninety: 'nine zero' };
@@ -20,7 +20,16 @@ export function suggestFix(tokens, word) {
   else if (SWAPS[w]) phrase = SWAPS[w];
   else return null;
   const next = toSpoken(render(tokens, { [word.index]: phrase }));
-  // where the original word (or its replacement) now sits
-  const target = SWAPS[w] && !TEENS[w] ? null : word.index;
+  // The word that now carries the meaning: the head of a new phrase, or the original word.
+  const parts = phrase.split(' ');
+  const head = SWAPS[w] && !TEENS[w] ? Math.max(parts.findIndex((p) => p.toLowerCase() === w), 0) : 0;
+  const target = word.index + head;
   return { phrase, message: render(next), tokens: next, target };
+}
+
+/** The target to hand back to analyze() when re-testing a fix, or null if it has no rival to test. */
+export function fixTarget(fix, lexicon) {
+  const word = fix.tokens[fix.target].word;
+  const rivals = rivalsFor(word, lexicon);
+  return rivals.length ? { index: fix.target, word, rivals } : null;
 }
